@@ -96,7 +96,7 @@ const SYMBOLS = [
   { file: "pb",    db: "Pb",    rawUnit: "USD/ton" },
   { file: "mo",    db: "Mo",    rawUnit: "USD/mt" },
   { file: "w_wc",  db: "W_WC",  rawUnit: "USD/kg" },
-  { file: "w_wo3", db: "W_WO3", rawUnit: "USD/kg" },
+  { file: "w_wo3", db: "W_WO3", rawUnit: "USD/MT" }, // 2026-11-30 USD/kg에서 수정
   { file: "au",    db: "Au",    rawUnit: "USD/oz" },
   { file: "ag",    db: "Ag",    rawUnit: "USD/oz" },
   { file: "pd",    db: "Pd",    rawUnit: "USD/oz" },
@@ -146,16 +146,16 @@ async function loadAndInsertOne({ file, db, rawUnit }) {
   const raw = await readFile(path, "utf-8");
   const points = JSON.parse(raw); // [[date, usd_per_kg, raw_value], ...]
 
-  // ⚠️ Sanity 가드: 범위 벗어나면 적재 거부 + 예외 발생 → 전체 백필 중단
+  // ⚠️ Sanity 가드: 범위 벗어나면 **해당 심볼만 skip** (전체 중단 아님).
+  // 2026-11-30 W_WO3 사고에서 전체 중단으로 인해 다른 종목도 적재 안 됐음 → 심볼별 skip으로 변경.
+  // 적재 안 된 심볼은 반환값에서 표시하고 main에서 집계.
   const check = checkSanity(db, points);
   if (!check.ok) {
     console.error(
-      `[가드] ${db} 범위 초과: 중앙값 $${check.median.toFixed(2)}, 범위 $${check.range[0]}~$${check.range[1]}`
+      `[가드] ${db} 범위 초과 — skip: 중앙값 $${check.median.toFixed(2)}, 범위 $${check.range[0]}~$${check.range[1]}`
     );
     await sendSanityAlert(db, check.median, check.range);
-    throw new Error(
-      `[가드] ${db}: 최근 7일 중앙값 $${check.median.toFixed(2)}가 상식 범위 $${check.range[0]}~$${check.range[1]}을 벗어남. 적재 중단.`
-    );
+    return { symbol: db, skipped: true, median: check.median, range: check.range };
   }
 
   const rows = points.map(([date, usdPerKg, rawValue]) => ({
@@ -171,7 +171,7 @@ async function loadAndInsertOne({ file, db, rawUnit }) {
     await insertChunk(rows.slice(i, i + CHUNK_SIZE));
   }
   console.log(`[적재] ${db}: ${rows.length}행`);
-  return rows.length;
+  return { symbol: db, skipped: false, inserted: rows.length };
 }
 
 async function main() {
@@ -182,11 +182,24 @@ async function main() {
   await deleteRowsBySource(OLD_MANUAL_SOURCE);
 
   let total = 0;
+  const skipped = [];
   for (const sym of SYMBOLS) {
-    total += await loadAndInsertOne(sym);
+    const result = await loadAndInsertOne(sym);
+    if (result.skipped) {
+      skipped.push(result);
+    } else {
+      total += result.inserted;
+    }
   }
 
   console.log(`[백필 완료] 총 ${total}행 적재 @ ${new Date().toISOString()}`);
+  if (skipped.length > 0) {
+    console.warn(`[백필 skip] ${skipped.length}개 심볼이 가드에 걸려 적재 안 됨:`);
+    for (const s of skipped) {
+      console.warn(`  - ${s.symbol}: 중앙값 $${s.median.toFixed(2)}, 범위 $${s.range[0]}~$${s.range[1]}`);
+    }
+    // skip이 있어도 다른 종목 적재는 성공이므로 workflow 성공 처리 (텔레그램 가드 알림은 이미 전송됨)
+  }
 }
 
 main().catch((error) => {

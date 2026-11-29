@@ -36,7 +36,11 @@ SYMBOLS = {
     "pb":    0.001,
     "mo":    0.001,   # USD/mt → USD/kg
     "w_wc":  1.0,
-    "w_wo3": 1.0,
+    # w_wo3: KOMIS 텅스텐 옥사이드 원본은 USD/MT 단위.
+    #   2026-11-30 사고에서 발견 — factor=1.0으로 되어 있어 $96,618/MT가
+    #   $96,618/kg로 저장돼 KOMIS sanity 가드($10~$200)에 걸려 적재 중단됨.
+    #   W_WC($173/kg)는 USD/kg 그대로 맞고, W_WO3만 단위 다름.
+    "w_wo3": 0.001,
     "au":    32.1507, # USD/oz → USD/kg (KOMIS EtcMnrl 페이지)
     "ag":    32.1507,
     "pd":    32.1507, # 팔라듐 USD/oz → USD/kg
