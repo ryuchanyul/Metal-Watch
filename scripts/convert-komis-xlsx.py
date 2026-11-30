@@ -45,7 +45,10 @@ SYMBOLS = {
     "ag":    32.1507,
     "pd":    32.1507, # 팔라듐 USD/oz → USD/kg
     "mg":    0.001,   # USD/T → USD/kg
-    "ti":    1.0,     # USD/kg 그대로
+    # ti: KOMIS 티타늄 원본은 USD/MT 단위.
+    #   2026-11-30 workflow에서 가드 감지 ($6,075/MT → $6,075/kg 로 저장됨).
+    #   Co·W_WO3와 동일 패턴.
+    "ti":    0.001,
     "in":    1.0,     # USD/kg 그대로
 }
 

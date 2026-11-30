@@ -101,7 +101,7 @@ const SYMBOLS = [
   { file: "ag",    db: "Ag",    rawUnit: "USD/oz" },
   { file: "pd",    db: "Pd",    rawUnit: "USD/oz" },
   { file: "mg",    db: "Mg",    rawUnit: "USD/T" },
-  { file: "ti",    db: "Ti",    rawUnit: "USD/kg" },
+  { file: "ti",    db: "Ti",    rawUnit: "USD/MT" }, // 2026-11-30 USD/kg에서 수정
   { file: "in",    db: "In",    rawUnit: "USD/kg" }
 ];
 
