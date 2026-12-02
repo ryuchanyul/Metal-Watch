@@ -50,3 +50,6 @@ playwright-report/
 # 분석표 업로드 샘플 (실데이터 유출 방지)
 uploads/
 samples/private/
+
+# AI memory cache (오염 방지)
+UsersPREMAN-HOMEAppDataLocalai-memory/

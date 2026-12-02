@@ -64,198 +64,36 @@ function updateMonthlyAvgLabels() {
 }
 
 // 종목 메타데이터. usd / monthlyAvg는 loadLivePrices()가 API에서 덮어씀.
+// 2026-12-02 박현오이사 1차 수정안: Mn·Ba 제거, Display 순서 1~19 재정렬.
+// 순서: Ni·Cu·Zn·Al·Pb·Sn (LME 비철 6) → Co·Li·Mg (희소금속) → WC·WO3 → Au·Ag·Pd (귀금속)
+//     → Mo·Rh·Ir (기타) → Ti·In
 let commodities = [
-  {
-    symbol: "Co",
-    name: "Co(코발트)",
-    spec: "99.8%min In warehouse Rotterdam",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Li",
-    name: "Li(리튬)",
-    spec: "Li2CO3 99.5%min CIF China",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Ni",
-    name: "Ni(니켈)",
-    spec: "LME CASH",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Mn",
-    name: "Mn(망간)",
-    spec: "Mn 75%min, C 2%max EXW China",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Cu",
-    name: "Cu(구리)",
-    spec: "LME CASH",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Al",
-    name: "Al(알루미늄)",
-    spec: "LME CASH",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Sn",
-    name: "Sn(주석)",
-    spec: "LME CASH",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Pb",
-    name: "Pb(납)",
-    spec: "LME CASH",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Zn",
-    name: "Zn(아연)",
-    spec: "LME CASH",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "W_WC",
-    name: "W(텅스텐 WC)",
-    spec: "99.8%min 2.5-7.0μm FOB China",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "W_WO3",
-    name: "W(텅스텐 WO3)",
-    spec: "99.95%min EXW China",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Mo",
-    name: "Mo(몰리브덴)",
-    spec: "Mo 60%min EXW China",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Au",
-    name: "Au(금)",
-    spec: "LBMA 99.99% (USD/oz 원본)",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Ag",
-    name: "Ag(은)",
-    spec: "LBMA 99.99% (USD/oz 원본)",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Pd",
-    name: "Pd(팔라듐)",
-    spec: "LBMA 99.95% (USD/oz 원본)",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Rh",
-    name: "Rh(로듐)",
-    spec: "Johnson Matthey base (USD/oz 원본, PGM)",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "Johnson Matthey"
-  },
-  {
-    symbol: "Ir",
-    name: "Ir(이리듐)",
-    spec: "Johnson Matthey base (USD/oz 원본, PGM)",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "Johnson Matthey"
-  },
-  {
-    symbol: "Mg",
-    name: "Mg(마그네슘)",
-    spec: "99.9%min FOB China",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Ti",
-    name: "Ti(티타늄)",
-    spec: "70%min In warehouse Rotterdam",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "In",
-    name: "In(인듐)",
-    spec: "99.995%min EXW China",
-    usd: 0,
-    monthlyAvg: 0,
-    unit: "USD/kg",
-    source: "KOMIS"
-  },
-  {
-    symbol: "Ba",
-    name: "Ba(바륨)",
-    spec: "99%min 산업용 (추정값, 자동 수집 불가)",
-    usd: 25,
-    usdRange: 5,
-    isEstimate: true,
-    monthlyAvg: 25,
-    unit: "USD/kg",
-    source: "Manual estimate (분기 수동 갱신)"
-  }
+  // 1. 비철금속 (LME CASH)
+  { symbol: "Ni", name: "Ni(니켈)",      spec: "LME CASH",                           usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "Cu", name: "Cu(구리)",      spec: "LME CASH",                           usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "Zn", name: "Zn(아연)",      spec: "LME CASH",                           usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "Al", name: "Al(알루미늄)",   spec: "LME CASH",                           usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "Pb", name: "Pb(납)",        spec: "LME CASH",                           usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "Sn", name: "Sn(주석)",      spec: "LME CASH",                           usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  // 7~9. 희소금속 1차
+  { symbol: "Co", name: "Co(코발트)",    spec: "코발트 메탈 LME CASH",                 usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "Li", name: "Li(리튬)",      spec: "Lithium Carbonate 99.5%min CIF China", usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "Mg", name: "Mg(마그네슘)",   spec: "Magnesium Ingot 99.9%min FOB China",   usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  // 10~11. 텅스텐
+  { symbol: "W_WC",  name: "W(텅스텐 WC)",  spec: "Tungsten Carbide 99.8%min 2.5-7.0μm FOB China", usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "W_WO3", name: "W(텅스텐 WO3)", spec: "Tungsten Oxide 99.95%min EXW China",            usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  // 12~14. 귀금속 (화면 표시는 g 단위, 데이터는 USD/kg 저장)
+  { symbol: "Au", name: "Au(금)",       spec: "London Gold Market Fixing - LBMA PM Fixing",  usd: 0, monthlyAvg: 0, unit: "USD/g", source: "KOMIS" },
+  { symbol: "Ag", name: "Ag(은)",       spec: "London Silver Market Fixing - LBMA Fixing",   usd: 0, monthlyAvg: 0, unit: "USD/g", source: "KOMIS" },
+  { symbol: "Pd", name: "Pd(팔라듐)",    spec: "Palladium min 99.95% Johnson Matthey London", usd: 0, monthlyAvg: 0, unit: "USD/g", source: "KOMIS" },
+  // 15. 몰리브덴
+  { symbol: "Mo", name: "Mo(몰리브덴)",  spec: "Ferro-molybdenum 60%min EXW China",   usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  // 16~17. PGM (Johnson Matthey)
+  { symbol: "Rh", name: "Rh(로듐)",     spec: "Rhodium min 99.9% Johnson Matthey",   usd: 0, monthlyAvg: 0, unit: "USD/g", source: "Johnson Matthey" },
+  { symbol: "Ir", name: "Ir(이리듐)",    spec: "Iridium min 99.9% Johnson Matthey",   usd: 0, monthlyAvg: 0, unit: "USD/g", source: "Johnson Matthey" },
+  // 18~19. 나머지 희소금속
+  { symbol: "Ti", name: "Ti(티타늄)",    spec: "Titanium Sponge 99.7%min EXW China",  usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" },
+  { symbol: "In", name: "In(인듐)",      spec: "Indium Ingot 99.995%min FOB China",   usd: 0, monthlyAvg: 0, unit: "USD/kg", source: "KOMIS" }
 ];
 
 // 분석표 탭 상태 — 메타(공통) + 탭별(A, B) 독립 데이터
@@ -299,20 +137,6 @@ const els = {
   yearLow: document.querySelector("#yearLow"),
   yearAvg: document.querySelector("#yearAvg"),
   yearChart: document.querySelector("#yearChart"),
-  manualNoticeBar: document.querySelector("#manualNoticeBar"),
-  manualNoticeBadge: document.querySelector("#manualNoticeBadge"),
-  manualNoticeText: document.querySelector("#manualNoticeText"),
-  manualUpdateBtn: document.querySelector("#manualUpdateBtn"),
-  manualPriceModal: document.querySelector("#manualPriceModal"),
-  manualPriceClose: document.querySelector("#manualPriceClose"),
-  manualPriceCancel: document.querySelector("#manualPriceCancel"),
-  manualPriceSave: document.querySelector("#manualPriceSave"),
-  manualPriceTitle: document.querySelector("#manualPriceTitle"),
-  manualPriceCurrent: document.querySelector("#manualPriceCurrent"),
-  manualPriceInput: document.querySelector("#manualPriceInput"),
-  manualPriceDiff: document.querySelector("#manualPriceDiff"),
-  manualPriceDiffValue: document.querySelector("#manualPriceDiffValue"),
-  manualPriceError: document.querySelector("#manualPriceError"),
   chartTitle: document.querySelector("#chartTitle"),
   chartTooltip: document.querySelector("#chartTooltip"),
   prevMonthUsdHeader: document.querySelector("#prevMonthUsdHeader"),
@@ -409,10 +233,7 @@ function renderTopChange(element, symbol, change) {
 }
 
 function renderDashboard() {
-  // 추정값 종목(isEstimate)은 변동률 0이라 TOP 계산에서 제외
-  const ranked = [...commodities]
-    .filter((item) => !item.isEstimate)
-    .sort((a, b) => changePercent(b) - changePercent(a));
+  const ranked = [...commodities].sort((a, b) => changePercent(b) - changePercent(a));
   const gain = ranked[0];
   const loss = ranked[ranked.length - 1];
 
@@ -464,23 +285,6 @@ function renderPriceTable() {
       const dd = String(d.getDate()).padStart(2, "0");
       return `${mm}-${dd}`;
     })();
-
-    // 추정값 종목(예: Ba): "$25 ±$5" 형태로 표시, 변동률은 ±%
-    if (item.isEstimate) {
-      const range = item.usdRange || 0;
-      const rangePct = item.usd ? (range / item.usd) * 100 : 0;
-      return `
-      <tr class="clickable-row estimate-row" data-symbol="${item.symbol}">
-        <td><strong>${item.name.replace("(", " (")}</strong><br><small>${item.spec}</small></td>
-        <td>${formatter.usd(item.usd)} <span class="range">±${formatter.usd(range).replace("$","$")}</span></td>
-        <td class="date-cell">-</td>
-        <td class="avg-cell">-</td>
-        <td>${formatter.krw(krwPrice(item.usd))} <span class="range">±${formatter.krw(krwPrice(range))}</span></td>
-        <td>-</td>
-        <td><span class="change estimate">±${rangePct.toFixed(0)}%</span></td>
-      </tr>
-    `;
-    }
 
     const change = changePercent(item);
     const direction = change >= 0 ? "up" : "down";
@@ -588,10 +392,6 @@ async function renderDetail({ forceRefresh = false } = {}) {
 
   els.chartTitle.textContent = CHART_TITLE_MAP[selectedPeriod] || "차트";
 
-  // Ba 등 수동 입력 종목: 차트 위 안내 바 표시 + "가격 갱신" 버튼 활성화
-  // 자동 수집 종목은 안내 바 숨김 (hidden 유지)
-  renderManualNoticeBar(selected);
-
   const history = await fetchHistory(selected.symbol, { forceRefresh });
   const chartData = buildPeriodData(history, selectedPeriod);
   const values = chartData.values;
@@ -628,180 +428,6 @@ async function renderDetail({ forceRefresh = false } = {}) {
   }
 
   drawYearChart(chartData, avg);
-}
-
-// ────── 수동 입력 종목 (Ba 등) 안내 바 + 모달 ──────
-
-// 현재 "가격 갱신" 모달이 다루는 종목. openManualPriceModal에서 세팅.
-let manualTargetSymbol = null;
-let manualTargetCurrent = null;
-
-// Ba 같은 isEstimate 종목이면 안내 바를 보여주고, 아니면 숨긴다.
-// 분기 시작일(1/1, 3/1, 6/1, 9/1) 기준: 현재 분기 내 입력 있으면 정상, 아니면 "최신 갱신 필요".
-function renderManualNoticeBar(selected) {
-  if (!els.manualNoticeBar) return;
-
-  if (!selected || !selected.isEstimate) {
-    els.manualNoticeBar.hidden = true;
-    return;
-  }
-
-  const lastIso = selected.collected_at || null;
-  const daysAgo = lastIso ? daysSince(lastIso) : null;
-
-  // 분기 기준 배지 색상·문구
-  const badge = classifyManualAge(lastIso);
-  els.manualNoticeBadge.textContent = badge.label;
-  els.manualNoticeBadge.className = `manual-notice-badge ${badge.cls}`;
-
-  // 안내 문구: 1행 = 마지막 입력 일자(강조), 2행 = 분기 안내 + 참고 소스
-  // 참고 소스 변경 시 아래 REFERENCE_SOURCES만 수정.
-  const QUARTER_GUIDE = "1월1일, 3월1일, 6월1일, 9월1일에 1회 수작업 입력";
-  const REFERENCE_SOURCES = "참고: 공급사 견적 · SMM(metal.com)";
-
-  const lastLine = lastIso
-    ? `마지막 입력: ${escapeHtml(new Date(lastIso).toISOString().slice(0, 10))} (${daysAgo}일 전)`
-    : "입력된 가격 없음";
-
-  els.manualNoticeText.innerHTML =
-    `<strong class="manual-notice-last">${lastLine}</strong>` +
-    `<span class="manual-notice-sub">${escapeHtml(QUARTER_GUIDE)} · ${escapeHtml(REFERENCE_SOURCES)}</span>`;
-
-  els.manualNoticeBar.hidden = false;
-}
-
-// ISO 날짜 문자열을 받아 오늘 기준 경과 일수(정수) 반환. 실패 시 null.
-function daysSince(iso) {
-  const t = new Date(iso).getTime();
-  if (!Number.isFinite(t)) return null;
-  return Math.floor((Date.now() - t) / 86400000);
-}
-
-// 오늘 기준 가장 최근 지나간 분기 시작일 (UTC). 분기 = 1/1, 3/1, 6/1, 9/1.
-// 예: 11/28 → 2026-09-01, 5/30 → 2026-03-01, 2/5 → 2026-01-01.
-function getLastQuarterStart() {
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const month = now.getUTCMonth() + 1; // 1~12
-  const quarterMonths = [1, 3, 6, 9];
-  let lastQ = 1;
-  for (const q of quarterMonths) {
-    if (q <= month) lastQ = q;
-  }
-  return new Date(Date.UTC(year, lastQ - 1, 1));
-}
-
-// 분기 기준 배지 분류
-// 입력 없음(null) 또는 마지막 입력이 현재 분기 시작일 이전 → 빨강 "최신 갱신 필요"
-// 마지막 입력이 현재 분기 내 → 녹색 "정상 갱신"
-function classifyManualAge(lastIso) {
-  if (!lastIso) return { cls: "badge-red", label: "최신 갱신 필요" };
-  const lastInput = new Date(lastIso);
-  if (!Number.isFinite(lastInput.getTime())) {
-    return { cls: "badge-red", label: "최신 갱신 필요" };
-  }
-  if (lastInput < getLastQuarterStart()) {
-    return { cls: "badge-red", label: "최신 갱신 필요" };
-  }
-  return { cls: "badge-green", label: "정상 갱신" };
-}
-
-// 모달 열기 — 상세 뷰의 "가격 갱신" 버튼에서 호출
-function openManualPriceModal() {
-  const selected = commodities.find((item) => item.symbol === selectedSymbol);
-  if (!selected || !selected.isEstimate) return;
-
-  manualTargetSymbol = selected.symbol;
-  manualTargetCurrent = Number.isFinite(Number(selected.usd)) ? Number(selected.usd) : null;
-
-  els.manualPriceTitle.textContent = `${selected.name} 가격 갱신`;
-  els.manualPriceCurrent.textContent =
-    manualTargetCurrent != null ? `$${manualTargetCurrent.toFixed(2)} / kg` : "입력된 값 없음";
-  els.manualPriceInput.value = "";
-  els.manualPriceDiff.hidden = true;
-  els.manualPriceError.hidden = true;
-  els.manualPriceError.textContent = "";
-  els.manualPriceSave.disabled = false;
-  els.manualPriceSave.textContent = "저장";
-
-  els.manualPriceModal.hidden = false;
-  els.manualPriceModal.classList.add("open");
-  setTimeout(() => els.manualPriceInput.focus(), 50);
-}
-
-function closeManualPriceModal() {
-  if (!els.manualPriceModal) return;
-  els.manualPriceModal.classList.remove("open");
-  els.manualPriceModal.hidden = true;
-  manualTargetSymbol = null;
-  manualTargetCurrent = null;
-}
-
-// 새 가격 입력 시 변동 미리보기 갱신
-function updateManualPriceDiff() {
-  const raw = els.manualPriceInput.value;
-  const newPrice = Number(raw);
-  if (!raw || !Number.isFinite(newPrice) || newPrice <= 0 || manualTargetCurrent == null) {
-    els.manualPriceDiff.hidden = true;
-    return;
-  }
-  const diff = newPrice - manualTargetCurrent;
-  const pct = (diff / manualTargetCurrent) * 100;
-  const sign = diff >= 0 ? "+" : "";
-  els.manualPriceDiffValue.textContent =
-    `${sign}$${diff.toFixed(2)} (${sign}${pct.toFixed(1)}%)`;
-  // 큰 변동은 색상 경고
-  const extreme = Math.abs(pct) >= 30;
-  els.manualPriceDiff.className = `manual-price-diff ${extreme ? "warn" : ""}`;
-  els.manualPriceDiff.hidden = false;
-}
-
-// 저장 — POST /api/manual/update
-async function saveManualPrice() {
-  const raw = els.manualPriceInput.value;
-  const newPrice = Number(raw);
-  if (!raw || !Number.isFinite(newPrice) || newPrice <= 0) {
-    showManualError("유효한 가격을 입력해 주세요.");
-    return;
-  }
-
-  els.manualPriceSave.disabled = true;
-  els.manualPriceSave.textContent = "저장 중…";
-  hideManualError();
-
-  try {
-    const res = await fetch("/api/manual/update", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ symbol: manualTargetSymbol, usd_per_kg: newPrice })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      showManualError(data.error || `저장 실패 (${res.status})`);
-      els.manualPriceSave.disabled = false;
-      els.manualPriceSave.textContent = "저장";
-      return;
-    }
-    // 성공: 모달 닫고 live 가격 + 차트 리프레시 (CDN 캐시 우회)
-    closeManualPriceModal();
-    historyCache.delete(manualTargetSymbol);
-    await loadLivePrices({ forceRefresh: true });
-    await renderDetail({ forceRefresh: true });
-  } catch (e) {
-    showManualError("네트워크 오류가 발생했습니다. 다시 시도해 주세요.");
-    els.manualPriceSave.disabled = false;
-    els.manualPriceSave.textContent = "저장";
-  }
-}
-
-function showManualError(msg) {
-  els.manualPriceError.textContent = msg;
-  els.manualPriceError.hidden = false;
-}
-function hideManualError() {
-  els.manualPriceError.hidden = true;
-  els.manualPriceError.textContent = "";
 }
 
 // 수집 시각(ISO 문자열)을 "M/D" 형식으로 반환. 값이 없으면 빈 문자열.
@@ -1695,25 +1321,6 @@ document.querySelectorAll(".period-tabs button").forEach((button) => {
   });
 });
 
-// 수동 가격 입력 모달 이벤트
-if (els.manualUpdateBtn) {
-  els.manualUpdateBtn.addEventListener("click", openManualPriceModal);
-}
-if (els.manualPriceClose) els.manualPriceClose.addEventListener("click", closeManualPriceModal);
-if (els.manualPriceCancel) els.manualPriceCancel.addEventListener("click", closeManualPriceModal);
-if (els.manualPriceSave) els.manualPriceSave.addEventListener("click", saveManualPrice);
-if (els.manualPriceInput) {
-  els.manualPriceInput.addEventListener("input", updateManualPriceDiff);
-  els.manualPriceInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") saveManualPrice();
-    if (e.key === "Escape") closeManualPriceModal();
-  });
-}
-if (els.manualPriceModal) {
-  els.manualPriceModal.addEventListener("click", (e) => {
-    if (e.target === els.manualPriceModal) closeManualPriceModal();
-  });
-}
 
 // 분석표 탭 — 이벤트 바인딩
 els.analysisFile.addEventListener("change", () => {
