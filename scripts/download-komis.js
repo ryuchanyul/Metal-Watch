@@ -22,8 +22,9 @@ const TARGETS = [
   { category: "BaseMetals", korean: "아연",     symbol: "zn" },
   { category: "BaseMetals", korean: "주석",     symbol: "sn" },
   // 희소금속 (MinorMetals 페이지)
-  { category: "MinorMetals", korean: "리튬",   symbol: "li" },
-  { category: "MinorMetals", korean: "코발트", symbol: "co" },
+  // 2026-12-03 박현오이사 1차 수정안: Li는 Carbonate, Co는 LME CASH 가격기준으로 변경.
+  { category: "MinorMetals", korean: "리튬",   prcCrtrKeyword: "Carbonate", symbol: "li" },
+  { category: "MinorMetals", korean: "코발트", prcCrtrKeyword: "CASH",      symbol: "co" },
   { category: "MinorMetals", korean: "망간",   symbol: "mn" },
   { category: "MinorMetals", korean: "몰리브덴", symbol: "mo" },
   { category: "MinorMetals", korean: "텅스텐", prcCrtrKeyword: "Carbide", symbol: "w_wc" },
@@ -127,14 +128,6 @@ async function downloadOne(page, target) {
 
   // 가격기준 select가 동적으로 갱신될 시간 대기 (change 이벤트 → AJAX)
   await page.waitForTimeout(800);
-
-  // DEBUG(2026-12-02 박현오이사 수정안 조사): 모든 종목의 가격기준 옵션 로그 출력
-  try {
-    const allPrcOptions = await getSelectOptions(page, "#srchPrcCrtr");
-    console.log(
-      `[DEBUG ${target.symbol}] 가격기준 전체 옵션: ${allPrcOptions.map((o) => `${o.text}(${o.value})`).join(" | ")}`
-    );
-  } catch {}
 
   // 가격기준 선택이 필요한 종목 처리
   if (target.prcCrtrKeyword) {
