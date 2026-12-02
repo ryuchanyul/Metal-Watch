@@ -201,6 +201,17 @@ function krwPrice(usd) {
   return usd * exchangeRate;
 }
 
+// 2026-12-02 박현오이사 1차 수정안: 귀금속은 g 단위로 표시.
+// DB와 내부 로직은 USD/kg 유지, 표시 직전에만 ÷1000 변환.
+const GRAM_SYMBOLS = new Set(["Au", "Ag", "Pd", "Rh", "Ir"]);
+function displayUsd(item, value = item.usd) {
+  if (GRAM_SYMBOLS.has(item.symbol)) return value / 1000;
+  return value;
+}
+function displayKrw(item, value = item.usd) {
+  return krwPrice(displayUsd(item, value));
+}
+
 function updateTime(date = new Date()) {
   els.updatedAt.textContent = new Intl.DateTimeFormat("ko-KR", {
     month: "2-digit",
@@ -253,8 +264,8 @@ function renderDashboard() {
           <small>${item.spec}</small>
         </div>
         <div class="price-stack">
-          <strong>${formatter.usd(item.usd)}</strong>
-          <span>${formatter.krw(krwPrice(item.usd))}</span>
+          <strong>${formatter.usd(displayUsd(item))}</strong>
+          <span>${formatter.krw(displayKrw(item))}</span>
           <span class="change ${direction}">${formatter.percent(change)}</span>
         </div>
       </article>
@@ -291,11 +302,11 @@ function renderPriceTable() {
     return `
       <tr class="clickable-row" data-symbol="${item.symbol}">
         <td><strong>${item.name.replace("(", " (")}</strong><br><small>${item.spec}</small></td>
-        <td>${formatter.usd(item.usd)}</td>
+        <td>${formatter.usd(displayUsd(item))}</td>
         <td class="date-cell">${dateCell}</td>
-        <td class="avg-cell">${formatter.usd(item.monthlyAvg)}</td>
-        <td>${formatter.krw(krwPrice(item.usd))}</td>
-        <td>${formatter.krw(krwPrice(item.monthlyAvg))}</td>
+        <td class="avg-cell">${formatter.usd(displayUsd(item, item.monthlyAvg))}</td>
+        <td>${formatter.krw(displayKrw(item))}</td>
+        <td>${formatter.krw(displayKrw(item, item.monthlyAvg))}</td>
         <td><span class="change ${direction}">${formatter.percent(change)}</span></td>
       </tr>
     `;
@@ -397,8 +408,8 @@ async function renderDetail({ forceRefresh = false } = {}) {
   const values = chartData.values;
 
   els.detailName.textContent = `${selected.name} · ${selected.unit} · ${selected.source}`;
-  els.detailUsd.textContent = formatter.usd(selected.usd);
-  els.detailKrw.textContent = `${formatter.krw(krwPrice(selected.usd))} · ${prevMonth}월평균 대비 ${formatter.percent(changePercent(selected))}`;
+  els.detailUsd.textContent = formatter.usd(displayUsd(selected));
+  els.detailKrw.textContent = `${formatter.krw(displayKrw(selected))} · ${prevMonth}월평균 대비 ${formatter.percent(changePercent(selected))}`;
 
   if (values.length === 0) {
     // 데이터 부족 상태 — 차트 비우고 안내
@@ -417,9 +428,9 @@ async function renderDetail({ forceRefresh = false } = {}) {
   const low = Math.min(...values);
   const avg = values.reduce((sum, value) => sum + value, 0) / values.length;
 
-  els.yearHigh.textContent = formatter.usd(high);
-  els.yearLow.textContent = formatter.usd(low);
-  els.yearAvg.textContent = formatter.usd(avg);
+  els.yearHigh.textContent = formatter.usd(displayUsd(selected, high));
+  els.yearLow.textContent = formatter.usd(displayUsd(selected, low));
+  els.yearAvg.textContent = formatter.usd(displayUsd(selected, avg));
 
   // 데이터 적을 때(예: 1M인데 5일치만) 제목에 알림
   const expectedMin = selectedPeriod === "1M" ? 15 : selectedPeriod === "3M" ? 40 : 100;
@@ -465,6 +476,7 @@ const CHART_TITLE_MAP = {
 };
 
 function drawYearChart(chartData, average) {
+  const selected = commodities.find((item) => item.symbol === selectedSymbol) || commodities[0];
   const values = chartData.values;
   const width = 760;
   const height = 320;
@@ -498,12 +510,12 @@ function drawYearChart(chartData, average) {
   }).join("");
   const axisLabels = axisTicks.map((value) => {
     const y = point(value, 0)[1] + 6;
-    return `<text class="chart-axis-label" x="${axisX + 10}" y="${y.toFixed(1)}">${formatter.usd(value)}</text>`;
+    return `<text class="chart-axis-label" x="${axisX + 10}" y="${y.toFixed(1)}">${formatter.usd(displayUsd(selected, value))}</text>`;
   }).join("");
   const hoverPoints = points.map(([x, y], index) => {
     const value = values[index];
     return `
-      <rect class="chart-hover-target" x="${(x - chartWidth / values.length / 2).toFixed(1)}" y="${padding.top}" width="${(chartWidth / values.length).toFixed(1)}" height="${chartHeight}" data-month="${months[index]}" data-usd="${formatter.usd(value)}" data-krw="${formatter.krw(krwPrice(value))}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"></rect>
+      <rect class="chart-hover-target" x="${(x - chartWidth / values.length / 2).toFixed(1)}" y="${padding.top}" width="${(chartWidth / values.length).toFixed(1)}" height="${chartHeight}" data-month="${months[index]}" data-usd="${formatter.usd(displayUsd(selected, value))}" data-krw="${formatter.krw(displayKrw(selected, value))}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"></rect>
       <circle class="chart-point" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"></circle>
     `;
   }).join("");
