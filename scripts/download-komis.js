@@ -128,6 +128,14 @@ async function downloadOne(page, target) {
   // 가격기준 select가 동적으로 갱신될 시간 대기 (change 이벤트 → AJAX)
   await page.waitForTimeout(800);
 
+  // DEBUG(2026-12-02 박현오이사 수정안 조사): 모든 종목의 가격기준 옵션 로그 출력
+  try {
+    const allPrcOptions = await getSelectOptions(page, "#srchPrcCrtr");
+    console.log(
+      `[DEBUG ${target.symbol}] 가격기준 전체 옵션: ${allPrcOptions.map((o) => `${o.text}(${o.value})`).join(" | ")}`
+    );
+  } catch {}
+
   // 가격기준 선택이 필요한 종목 처리
   if (target.prcCrtrKeyword) {
     const prcOptions = await getSelectOptions(page, "#srchPrcCrtr");
