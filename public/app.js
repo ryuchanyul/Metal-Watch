@@ -197,6 +197,13 @@ function changePercent(item) {
   return ((item.usd - item.monthlyAvg) / item.monthlyAvg) * 100;
 }
 
+// 일간 변화율: 전일 대비 % (2026-12-02 박현오이사 1차 수정안 추가)
+// previousUsd 필드가 API 응답에 포함됨 (lib/db.js:fetchPreviousDayPrices)
+function dailyChangePercent(item) {
+  if (!item.previousUsd || !Number.isFinite(item.previousUsd)) return 0;
+  return ((item.usd - item.previousUsd) / item.previousUsd) * 100;
+}
+
 function krwPrice(usd) {
   return usd * exchangeRate;
 }
@@ -297,8 +304,10 @@ function renderPriceTable() {
       return `${mm}-${dd}`;
     })();
 
-    const change = changePercent(item);
-    const direction = change >= 0 ? "up" : "down";
+    const monthlyChange = changePercent(item);
+    const dailyChange = dailyChangePercent(item);
+    const monthlyDir = monthlyChange >= 0 ? "up" : "down";
+    const dailyDir = dailyChange >= 0 ? "up" : "down";
     return `
       <tr class="clickable-row" data-symbol="${item.symbol}">
         <td><strong>${item.name.replace("(", " (")}</strong><br><small>${item.spec}</small></td>
@@ -307,7 +316,8 @@ function renderPriceTable() {
         <td class="avg-cell">${formatter.usd(displayUsd(item, item.monthlyAvg))}</td>
         <td>${formatter.krw(displayKrw(item))}</td>
         <td>${formatter.krw(displayKrw(item, item.monthlyAvg))}</td>
-        <td><span class="change ${direction}">${formatter.percent(change)}</span></td>
+        <td><span class="change ${dailyDir}">${formatter.percent(dailyChange)}</span></td>
+        <td><span class="change ${monthlyDir}">${formatter.percent(monthlyChange)}</span></td>
       </tr>
     `;
   }).join("");
@@ -409,7 +419,10 @@ async function renderDetail({ forceRefresh = false } = {}) {
 
   els.detailName.textContent = `${selected.name} · ${selected.unit} · ${selected.source}`;
   els.detailUsd.textContent = formatter.usd(displayUsd(selected));
-  els.detailKrw.textContent = `${formatter.krw(displayKrw(selected))} · ${prevMonth}월평균 대비 ${formatter.percent(changePercent(selected))}`;
+  const dailyText = selected.previousUsd && selected.previousUsd !== selected.usd
+    ? ` · 일간 ${formatter.percent(dailyChangePercent(selected))}`
+    : "";
+  els.detailKrw.textContent = `${formatter.krw(displayKrw(selected))} · ${prevMonth}월평균 대비 ${formatter.percent(changePercent(selected))}${dailyText}`;
 
   if (values.length === 0) {
     // 데이터 부족 상태 — 차트 비우고 안내
@@ -1260,6 +1273,7 @@ async function loadLivePrices({ forceRefresh = false } = {}) {
           ...item,
           usd: live.usd,
           monthlyAvg: live.monthlyAvg ?? item.monthlyAvg,
+          previousUsd: live.previousUsd ?? live.usd,
           collected_at: live.collected_at ?? null,
           source: live.source,
           isLive: true,
