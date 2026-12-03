@@ -21,7 +21,8 @@ DATA_DIR = HERE / "data"
 # 일간과 동일한 심볼별 factor
 # (raw × factor = USD/kg)
 SYMBOLS = {
-    "li":    1.0,
+    # Li: Carbonate USD/MT (2026-12-03 2차 수정)
+    "li":    0.001,
     "co":    0.001,
     "ni":    0.001,
     "cu":    0.001,

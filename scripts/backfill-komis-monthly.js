@@ -18,7 +18,7 @@ const MONTHLY_SOURCE = "KOMIS (월간)";
 const CHUNK_SIZE = 500;
 
 const SYMBOLS = [
-  { file: "li",    db: "Li",    rawUnit: "USD/kg" },
+  { file: "li",    db: "Li",    rawUnit: "USD/MT" }, // 2026-12-03 Carbonate 변경
   { file: "co",    db: "Co",    rawUnit: "USD/MT" },
   { file: "ni",    db: "Ni",    rawUnit: "USD/ton" },
   { file: "cu",    db: "Cu",    rawUnit: "USD/ton" },

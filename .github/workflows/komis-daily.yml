@@ -51,7 +51,13 @@ jobs:
             echo "변경사항 없음 — 커밋 스킵"
           else
             git commit -m "data: daily KOMIS update ($(date -u +%Y-%m-%d))"
-            git push
+            # push 레이스 방어 — monthly workflow와 동시 실행 시 remote가 앞서면 rebase 후 재시도
+            for i in 1 2 3; do
+              git push && break
+              echo "[push $i/3] 실패 — pull --rebase 후 재시도"
+              git pull --rebase origin master
+              sleep 2
+            done
           fi
 
       - name: Backfill to Supabase
