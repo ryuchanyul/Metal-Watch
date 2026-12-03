@@ -13,9 +13,10 @@ export default async function handler(req, res) {
 
   try {
     const rows = await fetchHistoryBySymbol(symbol);
+    // 2026-12-03 CDN 캐시 단축 — 10시 즉시 반영 보장
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=600, stale-while-revalidate=1200"
+      "public, s-maxage=120, stale-while-revalidate=300"
     );
     res.status(200).json({
       symbol,

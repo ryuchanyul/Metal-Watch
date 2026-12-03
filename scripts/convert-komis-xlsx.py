@@ -23,7 +23,10 @@ except ImportError:
 
 # symbol → factor (raw × factor = USD/kg)
 SYMBOLS = {
-    "li":    1.0,
+    # li: 2026-12-03 박현오이사 수정안 — Lithium Carbonate 99.5%min Delivered China로 변경.
+    #   KOMIS Carbonate는 USD/MT 단위 (Hydroxide는 USD/kg이었음). factor 0.001로 변환.
+    #   가드가 $12,837/kg 감지해서 skip된 상태를 수정.
+    "li":    0.001,
     # co: KOMIS 코발트 원본은 USD/MT (metric ton) 단위. 2026-11-28 사고에서 발견 —
     #   factor=1.0으로 되어 있어 $31,265/MT가 $31,265/kg로 저장돼 있었음 (1,000배 오류).
     "co":    0.001,
