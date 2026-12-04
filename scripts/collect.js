@@ -173,7 +173,7 @@ async function main() {
   const prevUsdKrw = await fetchPrevUsdKrw();
   const fx = checkUsdKrw({ ...data.fxSources, prev: prevUsdKrw });
   console.log(
-    `[fx 체크] 네이버=${data.fxSources.naver} TE=${data.fxSources.te} 직전=${prevUsdKrw} → 저장=${fx.rate} (${fx.source ?? "저장 안 함"})`
+    `[fx 체크] 네이버=${data.fxSources.naver} 보조=${data.fxSources.backup} 직전=${prevUsdKrw} → 저장=${fx.rate} (${fx.source ?? "저장 안 함"})`
   );
   if (fx.alerts.length) {
     fx.alerts.forEach((a) => console.warn(`[fx 경고] ${a}`));
