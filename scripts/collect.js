@@ -7,6 +7,7 @@
 //   TELEGRAM_CHAT_ID      (선택) 가드 거부 시 경고 전송
 
 import { fetchPricesFromSources } from "../lib/prices.js";
+import { checkUsdKrw } from "../lib/fx-check.js";
 
 const {
   SUPABASE_URL,
@@ -92,8 +93,18 @@ async function fetchKomisReferences() {
   return refs;
 }
 
+// fx_snapshots에 저장된 직전 USD_KRW (병행 체크의 급변 비교용)
+async function fetchPrevUsdKrw() {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/fx_snapshots?pair=eq.USD_KRW&select=rate&order=collected_at.desc&limit=1`,
+    { headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` } }
+  );
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return rows[0] ? Number(rows[0].rate) : null;
+}
+
 async function sendGuardAlert(rejected) {
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
   const lines = rejected.map(
     (r) =>
       `  • ${r.symbol}: TE $${r.usd.toFixed(4)} vs KOMIS $${r.ref.toFixed(4)} (${(r.diff * 100).toFixed(1)}% 차이)`
@@ -103,6 +114,11 @@ async function sendGuardAlert(rejected) {
     `KOMIS 참조값 대비 ±${(GUARD_THRESHOLD * 100).toFixed(0)}% 초과:\n` +
     lines.join("\n") +
     `\n\nlib/prices.js COMMODITY_MAP에서 해당 심볼 제거 검토 필요.`;
+  await sendTelegram(text);
+}
+
+async function sendTelegram(text) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
   const params = new URLSearchParams();
   params.set("chat_id", TELEGRAM_CHAT_ID);
   params.set("text", text);
@@ -153,7 +169,19 @@ async function main() {
     await sendGuardAlert(rejected);
   }
 
-  const fxRows = Object.entries(data.exchangeRate)
+  // USD/KRW 병행 체크: 네이버 기준, TE·직전값으로 검증 (lib/fx-check.js)
+  const prevUsdKrw = await fetchPrevUsdKrw();
+  const fx = checkUsdKrw({ ...data.fxSources, prev: prevUsdKrw });
+  console.log(
+    `[fx 체크] 네이버=${data.fxSources.naver} TE=${data.fxSources.te} 직전=${prevUsdKrw} → 저장=${fx.rate} (${fx.source ?? "저장 안 함"})`
+  );
+  if (fx.alerts.length) {
+    fx.alerts.forEach((a) => console.warn(`[fx 경고] ${a}`));
+    await sendTelegram(`⚠️ [Metal Watch 환율 체크]\n\n${fx.alerts.map((a) => `  • ${a}`).join("\n")}`);
+  }
+
+  const exchangeRate = { ...data.exchangeRate, USD_KRW: fx.rate };
+  const fxRows = Object.entries(exchangeRate)
     .filter(([, rate]) => rate != null)
     .map(([pair, rate]) => ({ pair, rate }));
 
